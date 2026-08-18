@@ -1,0 +1,48 @@
+<!-- src/app/components/complete/complete.component.html -->
+
+<div class="done-wrap">
+
+  <div class="done-icon" aria-hidden="true">
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
+      <path d="M9 12l2 2 4-4"/>
+    </svg>
+  </div>
+
+  <h2>Avaliação <span class="gold">Concluída!</span></h2>
+
+  <p>
+    Obrigado, <strong>{{ nome }}</strong>!
+    Recebemos todas as informações da <strong>{{ empresa }}</strong>.
+  </p>
+
+  <div class="next-card">
+    <div class="next-card-title">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <rect x="2"   y="12" width="3" height="6" rx="1"/>
+        <rect x="8.5" y="7"  width="3" height="11" rx="1"/>
+        <rect x="15"  y="2"  width="3" height="16" rx="1"/>
+      </svg>
+      Próximos Passos
+    </div>
+
+    <div class="next-step">
+      <div class="step-num">1</div>
+      <span>Nossa equipe analisará suas respostas com nossa metodologia exclusiva.</span>
+    </div>
+    <div class="next-step">
+      <div class="step-num">2</div>
+      <span>Em até 48 horas, você receberá o Índice de Performance no e-mail informado.</span>
+    </div>
+    <div class="next-step">
+      <div class="step-num">3</div>
+      <span>Um consultor entrará em contato para apresentar o relatório detalhado.</span>
+    </div>
+  </div>
+
+  <button class="nova-btn" (click)="onRestart()">
+    <i class="ti ti-refresh" aria-hidden="true"></i>
+    Nova Avaliação
+  </button>
+
+</div>

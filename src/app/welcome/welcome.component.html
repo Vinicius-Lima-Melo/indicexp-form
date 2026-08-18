@@ -1,0 +1,48 @@
+<!-- src/app/components/welcome/welcome.component.html -->
+
+<div class="welcome-wrap">
+
+  <div class="logo-pill">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <rect x="2"   y="12" width="3" height="6" rx="1"/>
+      <rect x="8.5" y="7"  width="3" height="11" rx="1"/>
+      <rect x="15"  y="2"  width="3" height="16" rx="1"/>
+    </svg>
+    <span>IndiceXP</span>
+  </div>
+
+  <h1>Avaliação de<br><span class="gold">Performance Empresarial</span></h1>
+
+  <p>Responda algumas perguntas e descubra o índice de performance da sua empresa com a nossa análise inteligente.</p>
+
+  <div class="feat-grid">
+    <div class="feat-card">
+      <i class="ti ti-target feat-icon" aria-hidden="true"></i>
+      <strong>22 perguntas</strong>
+      <span>Avaliação completa</span>
+    </div>
+    <div class="feat-card">
+      <i class="ti ti-trending-up feat-icon" aria-hidden="true"></i>
+      <strong>Análise IA</strong>
+      <span>Insights em tempo real</span>
+    </div>
+    <div class="feat-card">
+      <i class="ti ti-chart-bar feat-icon" aria-hidden="true"></i>
+      <strong>Índice único</strong>
+      <span>Score personalizado</span>
+    </div>
+  </div>
+
+  <button class="start-btn" (click)="onStart()">
+    Iniciar Avaliação
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+      <path d="M5 12h14M12 5l7 7-7 7"/>
+    </svg>
+  </button>
+
+  <p class="time-hint">
+    <i class="ti ti-clock" style="font-size:12px" aria-hidden="true"></i>
+    Tempo estimado: 5 minutos
+  </p>
+
+</div>

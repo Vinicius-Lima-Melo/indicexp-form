@@ -1,0 +1,316 @@
+<!-- src/app/components/admin/dashboard/admin-dashboard.component.html -->
+
+<div class="admin-layout">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="2"   y="12" width="3" height="6" rx="1"/>
+          <rect x="8.5" y="7"  width="3" height="11" rx="1"/>
+          <rect x="15"  y="2"  width="3" height="16" rx="1"/>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-name">IndiceXP</div>
+        <div class="logo-sub">Admin</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a class="nav-item" [class.active]="activeTab === 'dashboard'" (click)="activeTab = 'dashboard'">
+        <i class="ti ti-layout-dashboard" aria-hidden="true"></i>
+        Dashboard
+      </a>
+      <a class="nav-item" [class.active]="activeTab === 'list'" (click)="activeTab = 'list'">
+        <i class="ti ti-list" aria-hidden="true"></i>
+        Avaliações
+        <span class="nav-badge" *ngIf="stats">{{ stats.total }}</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-info" *ngIf="auth.user$ | async as u">
+        <i class="ti ti-user-circle" style="font-size:20px;color:#F5A623" aria-hidden="true"></i>
+        <div>
+          <div class="user-email">{{ u.email }}</div>
+          <div class="user-role">Administrador</div>
+        </div>
+      </div>
+      <button class="logout-btn" (click)="logout()">
+        <i class="ti ti-logout" aria-hidden="true"></i>
+        Sair
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── Main content ── -->
+  <main class="main-content">
+
+    <!-- ═══════════ DASHBOARD TAB ═══════════ -->
+    <ng-container *ngIf="activeTab === 'dashboard'">
+
+      <div class="page-header">
+        <div>
+          <h2>Dashboard</h2>
+          <p>Visão geral das avaliações de performance</p>
+        </div>
+        <button class="refresh-btn" (click)="loadStats()" [disabled]="loadingStats">
+          <i class="ti ti-refresh" [class.spin]="loadingStats" aria-hidden="true"></i>
+          Atualizar
+        </button>
+      </div>
+
+      <!-- Skeleton loader -->
+      <div class="skeleton-grid" *ngIf="loadingStats">
+        <div class="skeleton-card" *ngFor="let i of [1,2,3,4]"></div>
+      </div>
+
+      <!-- Stats cards -->
+      <div class="stats-grid" *ngIf="stats && !loadingStats">
+
+        <div class="stat-card">
+          <div class="stat-icon teal">
+            <i class="ti ti-clipboard-list" aria-hidden="true"></i>
+          </div>
+          <div class="stat-body">
+            <div class="stat-val">{{ stats.total }}</div>
+            <div class="stat-label">Total de avaliações</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon green">
+            <i class="ti ti-circle-check" aria-hidden="true"></i>
+          </div>
+          <div class="stat-body">
+            <div class="stat-val">{{ stats.completed }}</div>
+            <div class="stat-label">Avaliações concluídas</div>
+            <div class="stat-sub">{{ completionRate }}% de conclusão</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon gold">
+            <i class="ti ti-chart-line" aria-hidden="true"></i>
+          </div>
+          <div class="stat-body">
+            <div class="stat-val">{{ stats.avgIndex }}<span style="font-size:16px;color:#8B949E">/100</span></div>
+            <div class="stat-label">Índice médio de performance</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon purple">
+            <i class="ti ti-calendar-week" aria-hidden="true"></i>
+          </div>
+          <div class="stat-body">
+            <div class="stat-val">{{ stats.lastWeek }}</div>
+            <div class="stat-label">Novas esta semana</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Charts row -->
+      <div class="charts-row" *ngIf="stats && !loadingStats">
+
+        <!-- Tiers chart -->
+        <div class="chart-card">
+          <div class="chart-title">
+            <i class="ti ti-award" aria-hidden="true"></i>
+            Distribuição por Tier
+          </div>
+          <div class="tier-bars">
+            <ng-container *ngFor="let tier of tierOrder">
+              <div class="tier-row" *ngIf="stats.tierCounts[tier] !== undefined || true">
+                <div class="tier-label">{{ tier }}</div>
+                <div class="tier-track">
+                  <div
+                    class="tier-fill"
+                    [style.width.%]="getTierPct(tier)"
+                    [class]="'tier-' + tier.toLowerCase()"
+                  ></div>
+                </div>
+                <div class="tier-count">{{ stats.tierCounts[tier] ?? 0 }}</div>
+              </div>
+            </ng-container>
+          </div>
+        </div>
+
+        <!-- Setores chart -->
+        <div class="chart-card">
+          <div class="chart-title">
+            <i class="ti ti-building" aria-hidden="true"></i>
+            Top Setores
+          </div>
+          <div class="setor-list">
+            <div class="setor-row" *ngFor="let s of topSetores">
+              <div class="setor-dot" [style.background]="s.color"></div>
+              <div class="setor-name">{{ s.name }}</div>
+              <div class="setor-track">
+                <div class="setor-fill" [style.width.%]="s.pct" [style.background]="s.color"></div>
+              </div>
+              <div class="setor-count">{{ s.count }}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Avg index gauge -->
+        <div class="chart-card gauge-card">
+          <div class="chart-title">
+            <i class="ti ti-gauge" aria-hidden="true"></i>
+            Score Médio
+          </div>
+          <div class="gauge-wrap">
+            <svg viewBox="0 0 160 100" class="gauge-svg">
+              <!-- track -->
+              <path d="M 20 80 A 60 60 0 0 1 140 80" fill="none" stroke="#1C2330" stroke-width="12" stroke-linecap="round"/>
+              <!-- fill -->
+              <path
+                d="M 20 80 A 60 60 0 0 1 140 80"
+                fill="none"
+                [attr.stroke]="gaugeColor"
+                stroke-width="12"
+                stroke-linecap="round"
+                [style.stroke-dasharray]="gaugeDash"
+                [style.stroke-dashoffset]="gaugeOffset"
+              />
+              <!-- value -->
+              <text x="80" y="76" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">{{ stats.avgIndex }}</text>
+              <text x="80" y="92" text-anchor="middle" font-size="10" fill="#8B949E">de 100 pontos</text>
+            </svg>
+            <div class="gauge-tier" [style.color]="gaugeColor">{{ avgTier }}</div>
+          </div>
+        </div>
+
+      </div>
+
+    </ng-container>
+
+    <!-- ═══════════ LIST TAB ═══════════ -->
+    <ng-container *ngIf="activeTab === 'list'">
+
+      <div class="page-header">
+        <div>
+          <h2>Avaliações</h2>
+          <p>{{ rows.length }} registros encontrados</p>
+        </div>
+        <div class="list-actions">
+          <div class="search-wrap">
+            <i class="ti ti-search" aria-hidden="true"></i>
+            <input
+              class="search-input"
+              [(ngModel)]="search"
+              placeholder="Buscar por nome, empresa, setor..."
+            />
+          </div>
+          <select class="filter-sel" [(ngModel)]="filterStatus">
+            <option value="">Todos status</option>
+            <option value="completed">Concluídos</option>
+            <option value="in_progress">Em andamento</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Loading -->
+      <div class="table-loading" *ngIf="loadingRows">
+        <i class="ti ti-loader-2 spin" aria-hidden="true"></i>
+        Carregando avaliações...
+      </div>
+
+      <!-- Table -->
+      <div class="table-wrap" *ngIf="!loadingRows">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>Empresa</th>
+              <th>Setor</th>
+              <th>Telefone</th>
+              <th>Status</th>
+              <th>Índice</th>
+              <th>Tier</th>
+              <th>Data</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of filteredRows" (click)="openDetail(row)" class="table-row">
+              <td>
+                <div class="cell-name">
+                  <div class="name-av">{{ row.nome.charAt(0) }}</div>
+                  <div>
+                    <div class="name-text">{{ row.nome }}</div>
+                    <div class="name-email">{{ row.email }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>{{ row.empresa }}</td>
+              <td><span class="setor-tag">{{ row.setor }}</span></td>
+              <td class="muted">{{ row.telefone }}</td>
+              <td>
+                <span class="status-badge" [class.done]="row.status === 'completed'" [class.prog]="row.status !== 'completed'">
+                  {{ row.status === 'completed' ? 'Concluído' : 'Em andamento' }}
+                </span>
+              </td>
+              <td>
+                <div class="index-cell">
+                  <div class="index-track">
+                    <div class="index-fill" [style.width.%]="row.performanceIndex" [class]="indexClass(row.performanceIndex)"></div>
+                  </div>
+                  <span class="index-num">{{ row.performanceIndex }}</span>
+                </div>
+              </td>
+              <td><span class="tier-badge" [class]="'tb-' + (row.performanceTier | lowercase)">{{ row.performanceTier }}</span></td>
+              <td class="muted date-cell">{{ row.createdAt | date:'dd/MM/yy' }}</td>
+              <td><i class="ti ti-chevron-right row-arrow" aria-hidden="true"></i></td>
+            </tr>
+            <tr *ngIf="filteredRows.length === 0">
+              <td colspan="9" class="empty-row">Nenhum resultado encontrado.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </ng-container>
+
+  </main>
+
+</div>
+
+<!-- ── Detail modal ── -->
+<div class="modal-backdrop" *ngIf="selected" (click)="closeDetail()">
+  <div class="modal" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <div>
+        <h3>{{ selected.nome }}</h3>
+        <p>{{ selected.empresa }} · {{ selected.setor }}</p>
+      </div>
+      <button class="modal-close" (click)="closeDetail()" aria-label="Fechar">
+        <i class="ti ti-x" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <div class="modal-score">
+      <div class="score-num" [style.color]="scoreColor(selected.performanceIndex)">{{ selected.performanceIndex }}</div>
+      <div class="score-label">Índice de Performance</div>
+      <div class="score-tier" [style.color]="scoreColor(selected.performanceIndex)">{{ selected.performanceTier }}</div>
+    </div>
+
+    <div class="modal-answers">
+      <div class="answer-item" *ngFor="let kv of getAnswerEntries(selected.answers)">
+        <div class="answer-key">{{ kv.label }}</div>
+        <div class="answer-val">{{ kv.value }}</div>
+      </div>
+    </div>
+
+    <div class="modal-meta">
+      <span><i class="ti ti-calendar" aria-hidden="true"></i> Criado em {{ selected.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+      <span *ngIf="selected.completedAt"><i class="ti ti-check" aria-hidden="true"></i> Concluído em {{ selected.completedAt | date:'dd/MM/yyyy HH:mm' }}</span>
+    </div>
+
+  </div>
+</div>

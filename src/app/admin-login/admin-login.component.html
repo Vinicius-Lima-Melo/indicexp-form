@@ -1,0 +1,79 @@
+<!-- src/app/components/admin/login/admin-login.component.html -->
+
+<div class="login-page">
+
+  <div class="login-card">
+
+    <div class="logo-area">
+      <div class="logo-icon">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="2"   y="12" width="3" height="6" rx="1"/>
+          <rect x="8.5" y="7"  width="3" height="11" rx="1"/>
+          <rect x="15"  y="2"  width="3" height="16" rx="1"/>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-name">IndiceXP</div>
+        <div class="logo-sub">Painel Administrativo</div>
+      </div>
+    </div>
+
+    <h1>Acesso restrito</h1>
+    <p class="subtitle">Entre com suas credenciais de administrador para acessar o painel.</p>
+
+    <!-- Error -->
+    <div class="alert-error" *ngIf="auth.error$ | async as err">
+      <i class="ti ti-alert-circle" aria-hidden="true"></i>
+      {{ err }}
+    </div>
+
+    <!-- Form -->
+    <div class="field">
+      <label for="email">E-mail</label>
+      <div class="input-wrap">
+        <i class="ti ti-mail" aria-hidden="true"></i>
+        <input
+          id="email"
+          type="email"
+          [(ngModel)]="email"
+          placeholder="admin@empresa.com"
+          (keydown.enter)="login()"
+        />
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="pass">Senha</label>
+      <div class="input-wrap">
+        <i class="ti ti-lock" aria-hidden="true"></i>
+        <input
+          id="pass"
+          [type]="showPass ? 'text' : 'password'"
+          [(ngModel)]="password"
+          placeholder="••••••••"
+          (keydown.enter)="login()"
+        />
+        <button class="eye-btn" (click)="showPass = !showPass" [attr.aria-label]="showPass ? 'Ocultar senha' : 'Mostrar senha'">
+          <i [class]="showPass ? 'ti ti-eye-off' : 'ti ti-eye'" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+
+    <button
+      class="login-btn"
+      (click)="login()"
+      [disabled]="!email || !password || (auth.loading$ | async)"
+    >
+      <ng-container *ngIf="!(auth.loading$ | async)">
+        <i class="ti ti-login" aria-hidden="true"></i>
+        Entrar no painel
+      </ng-container>
+      <ng-container *ngIf="auth.loading$ | async">
+        <i class="ti ti-loader-2 spin" aria-hidden="true"></i>
+        Autenticando...
+      </ng-container>
+    </button>
+
+  </div>
+
+</div>
